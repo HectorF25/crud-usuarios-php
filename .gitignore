@@ -1,0 +1,19 @@
+# Ignorar base de datos local SQLite (si se usa en desarrollo local)
+*.db
+*.sqlite
+
+# Variables de entorno locales
+.env
+.env.local
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log

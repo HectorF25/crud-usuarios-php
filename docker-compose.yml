@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+
+  app:
+    build: .
+    container_name: crud_php_app
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_NAME: crud_usuarios
+      DB_USER: crud_user
+      DB_PASS: crud_pass
+    networks:
+      - crud_network
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: crud_mysql_db
+    environment:
+      MYSQL_DATABASE: crud_usuarios
+      MYSQL_USER: crud_user
+      MYSQL_PASSWORD: crud_pass
+      MYSQL_ROOT_PASSWORD: root_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "crud_user", "-pcrud_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - crud_network
+    restart: unless-stopped
+
+networks:
+  crud_network:
+    driver: bridge
+
+volumes:
+  db_data:
